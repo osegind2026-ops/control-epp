@@ -21,7 +21,7 @@ export function PantallaPersonal() {
         if (filtro === 'inactivos') return !p.activo
         if (!p.activo) return false
         if ((filtro === 'eventual' || filtro === 'temporal' || filtro === 'permanente') && tipoDe(p) !== filtro) return false
-        return !t || normalizar(`${p.rpe} ${p.nombre} ${p.area}`).includes(t)
+        return !t || normalizar(`${p.rpe} ${(p.rpesAnteriores ?? []).join(' ')} ${p.nombre} ${p.area}`).includes(t)
       })
       .sort((a, b) => a.nombre.localeCompare(b.nombre))
   }, [S.personal.value, q, filtro])
@@ -39,7 +39,7 @@ export function PantallaPersonal() {
     const nuevos = leerPadronCSV(await f.text())
     if (!nuevos.length) return avisar('No se encontraron trabajadores en el archivo.', { tipo: 'bad' })
     const r = await intentar(() => importarPadron(nuevos))
-    if (r) avisar(`✓ Padrón cargado: ${r.nuevos} nuevos, ${r.actualizados} actualizados`)
+    if (r) avisar(`✓ Padrón cargado: ${r.nuevos} nuevos, ${r.actualizados} actualizados${r.cambiaron ? ` · ${r.cambiaron} con RPE anterior (ya cambiaron de RPE, no se dieron de alta)` : ''}`)
   }
 
   const cuenta = (tipo: TipoNormal) => [...S.personal.value.values()].filter((p) => p.activo && tipoDe(p) === tipo).length
@@ -104,7 +104,10 @@ export function PantallaPersonal() {
                 const tipo = tipoDe(p)
                 return (
                   <tr key={p.rpe} class="clic" onClick={() => setEditar(p)}>
-                    <td class="mono">{p.rpe}</td>
+                    <td class="mono">
+                      {p.rpe}
+                      {p.rpesAnteriores?.length ? <small class="muted" style={{ display: 'block' }}>antes {p.rpesAnteriores.join(', ')}</small> : null}
+                    </td>
                     <td>{p.nombre}</td>
                     <td class="small">{p.area}</td>
                     <td>

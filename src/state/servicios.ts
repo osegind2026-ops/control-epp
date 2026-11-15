@@ -66,7 +66,7 @@ function nuevoMovimiento(
   }
 }
 
-async function marcarCambio(n = 1): Promise<void> {
+export async function marcarCambio(n = 1): Promise<void> {
   const actual = await leerConfig<number>('cambiosSinRespaldo', 0)
   await guardarConfig('cambiosSinRespaldo', actual + n)
   S.cambiosSinRespaldo.value = actual + n
@@ -296,6 +296,8 @@ export async function guardarTrabajador(t: Omit<Trabajador, 'actualizado' | 'alt
     actualizado: ahora,
   }
   if (!trabajador.rpe || !trabajador.nombre) throw new ErrorNegocio('RPE y nombre son obligatorios.')
+  const ahoraEs = !previo ? S.aliasRpe.value.get(rpe) : undefined
+  if (ahoraEs) throw new ErrorNegocio(`El RPE ${rpe} cambió a ${ahoraEs} (${S.personal.value.get(ahoraEs)?.nombre ?? ''}). Búsquelo con su RPE actual.`)
   await db.personal.put(trabajador)
   await S.recargar('personal')
   await marcarCambio()

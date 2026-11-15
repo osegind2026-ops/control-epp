@@ -569,7 +569,7 @@ function PanelPrestamo() {
   const dp = datosPrestamo.value
   const cambiar = (c: Partial<DatosPrestamo['supervisor']>) => (datosPrestamo.value = { ...dp, supervisor: { ...dp.supervisor, ...c } })
   const buscarSupervisor = (rpe: string) => {
-    const s = S.personal.value.get(rpe.trim().toUpperCase())
+    const s = S.trabajadorPorRpe(rpe.trim().toUpperCase())
     cambiar({ rpe: rpe.toUpperCase(), ...(s && !dp.supervisor.nombre ? { nombre: s.nombre } : {}) })
   }
   return (
@@ -780,8 +780,8 @@ export function PantallaDespacho() {
         if (buffer.length >= 4 && !lecturaEscanerValida(buffer)) {
           avisar(`Lectura incompleta del gafete («${buffer}»). Vuelva a escanear.`, { tipo: 'bad' })
         } else if (buffer.length >= 4) {
-          const rpe = resolverRpe(buffer, (r) => S.personal.value.has(r))
-          const tr = S.personal.value.get(rpe)
+          const rpe = resolverRpe(buffer, (r) => S.existeRpe(r))
+          const tr = S.trabajadorPorRpe(rpe)
           if (tr) elegirTrabajador(tr)
           else avisar(`RPE ${rpe} no está en el padrón`, { tipo: 'bad' })
         }

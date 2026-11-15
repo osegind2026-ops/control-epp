@@ -146,7 +146,12 @@ export function sincronizarAhora(): Promise<void> {
     try {
       const r = await sincronizar(db, cfg, transporteFetch, (t) => (progresoNube.value = t))
       await guardarNube({ ...cfg, cursor: r.cursor, ultimaSync: new Date().toISOString() })
-      if (r.afectadas.size) await S.recargar(...r.afectadas)
+      if (r.afectadas.size) {
+        await S.recargar(...r.afectadas)
+        // Registros que otro equipo hizo con un RPE que ya cambió: pasan al RPE actual
+        const { unificarPendientes } = await import('./cambioRpe')
+        await unificarPendientes()
+      }
       if (r.errores.length) errorNube.value = r.errores.join(' · ')
       reintentos = 0
       estadoNube.value = 'al-dia'

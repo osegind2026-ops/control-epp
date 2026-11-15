@@ -98,6 +98,9 @@ export async function importarRespaldo(r: Respaldo, modo: 'combinar' | 'reemplaz
     }
   })
   await S.recargar()
+  // Lo que traía el archivo con un RPE que ya cambió pasa al RPE actual
+  const { unificarPendientes } = await import('./cambioRpe')
+  await unificarPendientes()
   return resumen
 }
 
@@ -200,11 +203,13 @@ export function leerPadronCSV(texto: string): Trabajador[] {
   return [...vistos.values()]
 }
 
-export async function importarPadron(lista: Trabajador[]): Promise<{ nuevos: number; actualizados: number }> {
+export async function importarPadron(lista: Trabajador[]): Promise<{ nuevos: number; actualizados: number; cambiaron: number }> {
   let nuevos = 0
   let actualizados = 0
   const actuales = S.personal.value
-  const aGuardar = lista.map((t) => {
+  // Un RPE que ya cambió (temporal que obtuvo su base) no se vuelve a dar de alta
+  const cambiaron = lista.filter((t) => !actuales.has(t.rpe) && S.aliasRpe.value.has(t.rpe)).length
+  const aGuardar = lista.filter((t) => actuales.has(t.rpe) || !S.aliasRpe.value.has(t.rpe)).map((t) => {
     const previo = actuales.get(t.rpe)
     if (previo) {
       actualizados++
@@ -216,5 +221,5 @@ export async function importarPadron(lista: Trabajador[]): Promise<{ nuevos: num
   })
   await db.personal.bulkPut(aGuardar)
   await S.recargar('personal')
-  return { nuevos, actualizados }
+  return { nuevos, actualizados, cambiaron }
 }

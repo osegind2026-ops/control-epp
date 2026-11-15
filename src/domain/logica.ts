@@ -207,9 +207,11 @@ export function buscarTrabajadores(lista: Trabajador[], texto: string, limite = 
   const q = normalizar(texto)
   if (q.length < 2) return []
   const rpeQ = texto.trim().toUpperCase()
-  const porRpe = lista.filter((t) => t.rpe.startsWith(rpeQ))
+  // También por un RPE anterior (trabajador que cambió de RPE)
+  const rpeCoincide = (t: Trabajador) => t.rpe.startsWith(rpeQ) || !!t.rpesAnteriores?.some((r) => r.startsWith(rpeQ))
+  const porRpe = lista.filter(rpeCoincide)
   const palabras = q.split(/\s+/)
-  const porNombre = lista.filter((t) => !t.rpe.startsWith(rpeQ) && palabras.every((p) => normalizar(t.nombre).includes(p)))
+  const porNombre = lista.filter((t) => !rpeCoincide(t) && palabras.every((p) => normalizar(t.nombre).includes(p)))
   return [...porRpe, ...porNombre].filter((t) => t.activo).slice(0, limite)
 }
 

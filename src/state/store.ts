@@ -37,6 +37,16 @@ export const resguardos = signal<Resguardo[]>([])
 export const equipos = signal<Equipo[]>([])
 export const prestamosEquipo = signal<PrestamoEquipo[]>([])
 export const personalSI = signal<PersonalSI[]>([])
+
+/** RPE anterior → RPE actual (trabajadores que cambiaron de RPE). */
+export const aliasRpe = computed(() => {
+  const m = new Map<string, string>()
+  for (const p of personal.value.values()) for (const r of p.rpesAnteriores ?? []) if (r !== p.rpe) m.set(r, p.rpe)
+  return m
+})
+/** Trabajador por RPE; con un RPE anterior devuelve al trabajador con su RPE actual. */
+export const trabajadorPorRpe = (rpe: string): Trabajador | undefined => personal.value.get(aliasRpe.value.get(rpe) ?? rpe) ?? personal.value.get(rpe)
+export const existeRpe = (rpe: string) => personal.value.has(rpe) || aliasRpe.value.has(rpe)
 export const obsEquipo = signal<ObsEquipo[]>([])
 export const ajustes = signal<Map<string, unknown>>(new Map())
 

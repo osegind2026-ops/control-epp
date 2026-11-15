@@ -101,6 +101,8 @@ export interface Trabajador {
   vigencia?: string // fecha fin de contrato (eventuales)
   tallas: Record<string, string> // materialId → varianteId usada la última vez
   supervisor?: Supervisor // último supervisor registrado en un préstamo
+  /** RPE que tuvo antes (temporal que obtuvo su base): sus registros ya están con el RPE actual. */
+  rpesAnteriores?: string[]
   activo: boolean
   alta: string
   altaPor?: string
@@ -172,6 +174,8 @@ export interface Entrega {
   fecha: string
   hora: string
   rpe: string
+  /** RPE con el que se registró, si después el trabajador cambió de RPE. */
+  rpeAnterior?: string
   nombre: string
   area: string
   usuarioId: string
@@ -249,6 +253,7 @@ export interface Resguardo {
   entregaId: string
   folioSI: string
   rpe: string
+  rpeAnterior?: string
   nombre: string
   area: string
   materialId: string
@@ -399,6 +404,7 @@ export interface PrestamoEquipo {
   equipoCodigo: string
   equipoNombre: string
   rpe: string // recibió
+  rpeAnterior?: string
   nombre: string
   area: string
   contacto: string // extensión o teléfono para localizarlo

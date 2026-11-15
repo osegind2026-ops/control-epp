@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { AREAS } from '../db/semilla'
 import { buscarTrabajadores, lecturaEscanerValida, resolverRpe, rpeDeCodigo, tipoDe, tipoPorRpe, TIPOS_TRABAJADOR, type TipoNormal } from '../domain/logica'
 import type { Entrega, Trabajador } from '../domain/types'
-import { puedeInventario } from '../state/permisos'
+import { esAdmin, puedeInventario } from '../state/permisos'
+import { cambiarRpe, resumenCambioRpe, type ResumenCambioRpe } from '../state/cambioRpe'
 import { DetalleEntrega } from './DetalleEntrega'
 import { diasEntre, fechaLocal, hace, iniciales, normalizar, tecladoFisico } from '../lib/util'
 import { guardarTrabajador } from '../state/servicios'
@@ -48,6 +49,7 @@ export function FormTrabajador(props: {
   const tipoSugerido = i.tipo ? tipoDe({ tipo: i.tipo }) : tipoPorRpe(rpe)
   const [tipoElegido, setTipoElegido] = useState<TipoNormal | null>(null)
   const tipo = tipoElegido ?? tipoSugerido
+  const [cambiandoRpe, setCambiandoRpe] = useState(false)
 
   const guardar = async () => {
     const t = await intentar(() =>
@@ -67,6 +69,18 @@ export function FormTrabajador(props: {
     if (t) props.onListo(t)
   }
 
+  if (cambiandoRpe && i.rpe)
+    return (
+      <CambioRpe
+        rpe={i.rpe}
+        onCerrar={() => setCambiandoRpe(false)}
+        onListo={(t) => {
+          avisar(`✓ ${t.nombre} ahora tiene el RPE ${t.rpe}. Sus registros anteriores quedaron unificados.`)
+          props.onListo(t)
+        }}
+      />
+    )
+
   return (
     <Modal
       titulo={existente ? 'Editar trabajador' : 'Alta de trabajador'}
@@ -83,6 +97,14 @@ export function FormTrabajador(props: {
       }
     >
       {props.vistaPrevia && <img class="gafete-vista" src={props.vistaPrevia} alt="Foto del gafete" />}
+      {existente && !!i.rpesAnteriores?.length && (
+        <div class="aviso info small">
+          <Icono n="info" />
+          <span>
+            RPE anterior: <b class="mono">{i.rpesAnteriores.join(', ')}</b>. Sus registros con ese RPE ya están unificados con el actual; su gafete anterior también lo encuentra.
+          </span>
+        </div>
+      )}
       {props.aviso && (
         <div class="aviso info small">
           <Icono n="info" />
@@ -93,6 +115,11 @@ export function FormTrabajador(props: {
         <label class="campo" style={{ width: '120px' }}>
           RPE
           <input class="input mono" id="tr-rpe" value={rpe} maxLength={5} autoCapitalize="characters" disabled={existente} onInput={(e) => setRpe(rpeDeCodigo((e.target as HTMLInputElement).value))} />
+          {existente && esAdmin() && (
+            <button class="btn sm" type="button" id="tr-cambiar-rpe" onClick={() => setCambiandoRpe(true)} title="Para un temporal que obtuvo su base u otro cambio de RPE">
+              Cambiar RPE
+            </button>
+          )}
         </label>
         <label class="campo grow">
           Nombre completo
@@ -168,6 +195,110 @@ export function FormTrabajador(props: {
   )
 }
 
+/** Cambio de RPE (solo administrador): mueve todo al RPE nuevo y, si ya existe, unifica los dos registros. */
+function CambioRpe(props: { rpe: string; onCerrar: () => void; onListo: (t: Trabajador) => void }) {
+  const viejo = S.personal.value.get(props.rpe)!
+  const [nuevo, setNuevo] = useState('')
+  const [datosDe, setDatosDe] = useState<'nuevo' | 'anterior'>('nuevo')
+  const [confirmo, setConfirmo] = useState(false)
+  const [resumen, setResumen] = useState<ResumenCambioRpe | null>(null)
+  const [guardando, setGuardando] = useState(false)
+  const valido = nuevo.length >= 4 && nuevo !== props.rpe
+  useEffect(() => {
+    setConfirmo(false)
+    if (!valido) return setResumen(null)
+    let vigente = true
+    resumenCambioRpe(props.rpe, nuevo).then((r) => vigente && setResumen(r))
+    return () => void (vigente = false)
+  }, [nuevo])
+  const destino = valido ? resumen?.destino : undefined
+  const tipoNuevo = valido ? TIPOS_TRABAJADOR[tipoPorRpe(nuevo) as TipoNormal] ?? '' : ''
+  // Aviso si los nombres no se parecen (puede ser otra persona)
+  const palabras = (n: string) => new Set(normalizar(n).split(/\s+/).filter((x) => x.length > 2))
+  const comunes = destino ? [...palabras(viejo.nombre)].filter((x) => palabras(destino.nombre).has(x)).length : 0
+  const distintos = !!destino && comunes < 2
+
+  const aplicar = async () => {
+    setGuardando(true)
+    const t = await intentar(() => cambiarRpe(props.rpe, nuevo, datosDe))
+    setGuardando(false)
+    if (t) props.onListo(t)
+  }
+
+  return (
+    <Modal
+      titulo="Cambiar RPE"
+      onCerrar={props.onCerrar}
+      acciones={
+        <>
+          <button class="btn" onClick={props.onCerrar}>
+            Cancelar
+          </button>
+          <button class="btn primary" id="rpe-aplicar" disabled={!valido || !resumen || !confirmo || guardando} onClick={aplicar}>
+            {guardando ? 'Guardando…' : destino ? 'Unificar registros' : 'Cambiar RPE'}
+          </button>
+        </>
+      }
+    >
+      <p class="small" style={{ margin: 0 }}>
+        Úselo cuando el trabajador cambia de RPE, por ejemplo un temporal que obtiene su base. Todo lo registrado con el RPE <b class="mono">{props.rpe}</b> pasará al RPE nuevo, y el anterior
+        quedará anotado para que su gafete viejo lo siga encontrando.
+      </p>
+      <div class="row" style={{ alignItems: 'end' }}>
+        <label class="campo" style={{ width: '120px' }}>
+          RPE actual
+          <input class="input mono" value={props.rpe} disabled />
+        </label>
+        <span style={{ paddingBottom: '10px' }}>→</span>
+        <label class="campo" style={{ width: '140px' }}>
+          RPE nuevo
+          <input class="input mono" id="rpe-nuevo" value={nuevo} maxLength={5} autoCapitalize="characters" onInput={(e) => setNuevo(rpeDeCodigo((e.target as HTMLInputElement).value))} />
+        </label>
+        {tipoNuevo && <span class="muted small" style={{ paddingBottom: '10px' }}>Quedará como {tipoNuevo.toLowerCase()} (por el RPE nuevo)</span>}
+      </div>
+      {nuevo === props.rpe && <div class="aviso warn small">El RPE nuevo es igual al actual.</div>}
+      {valido && resumen && (
+        <>
+          {destino ? (
+            <div class={`aviso ${distintos ? 'bad' : 'warn'} small`} style={{ display: 'block' }}>
+              <p style={{ margin: '0 0 6px' }}>
+                El RPE <b class="mono">{nuevo}</b> ya está dado de alta: <b>{destino.nombre}</b> · {destino.area}. Se <b>unificarán</b> los dos registros en uno solo con el RPE {nuevo}.
+              </p>
+              {distintos && <p style={{ margin: '0 0 6px' }}>Los nombres no coinciden: verifique que sean la misma persona antes de unificar.</p>}
+              <div class="stack" style={{ gap: '4px' }}>
+                <span>Conservar nombre, área y puesto de:</span>
+                <label class="check">
+                  <input type="radio" name="rpe-datos" checked={datosDe === 'nuevo'} onChange={() => setDatosDe('nuevo')} />
+                  {destino.nombre} · {destino.area} (RPE {nuevo})
+                </label>
+                <label class="check">
+                  <input type="radio" name="rpe-datos" checked={datosDe === 'anterior'} onChange={() => setDatosDe('anterior')} />
+                  {viejo.nombre} · {viejo.area} (RPE {props.rpe})
+                </label>
+              </div>
+            </div>
+          ) : (
+            <div class="aviso info small">
+              <Icono n="info" />
+              <span>El RPE {nuevo} no está en el padrón: el trabajador solo cambia de RPE y conserva sus datos.</span>
+            </div>
+          )}
+          <div class="small">
+            Pasarán al RPE {nuevo}: <b>{resumen.entregas}</b> entregas, <b>{resumen.resguardosActivos}</b> resguardos activos y <b>{resumen.prestamos}</b> préstamos de equipo
+            {resumen.integranteSI ? ', y su botón de Seguridad Industrial' : ''}. Las entregas conservan el RPE con que se registraron como «RPE anterior».
+          </div>
+          <label class="check" style={{ alignItems: 'flex-start' }}>
+            <input type="checkbox" id="rpe-confirmo" checked={confirmo} onChange={(e) => setConfirmo((e.target as HTMLInputElement).checked)} />
+            <span>
+              Confirmo que {viejo.nombre} (RPE {props.rpe}) {destino ? `y ${destino.nombre} (RPE ${nuevo}) son la misma persona` : `ahora tiene el RPE ${nuevo}`}.
+            </span>
+          </label>
+        </>
+      )}
+    </Modal>
+  )
+}
+
 /**
  * Lee el gafete con la cámara dentro de la app. Mientras se apunta busca el código de
  * barras; si no lo encuentra (gafetes con fondo oscuro), «Tomar foto» lee el texto
@@ -178,12 +309,12 @@ export function LectorGafete({ onElegir, onCerrar }: { onElegir: (t: Trabajador)
   const [estado, setEstado] = useState<{ texto: string; avance?: number } | null>(null)
   const [alta, setAlta] = useState<{ datos: Partial<Trabajador>; vista: string; aviso: string } | null>(null)
   const cuadros = useRef(0)
-  const existe = (x: string) => S.personal.value.has(x)
+  const existe = (x: string) => S.existeRpe(x)
 
   /** Código leído (de la cámara o de la foto): los primeros 5 caracteres son el RPE. */
   const porCodigo = (codigo: string, vista = '') => {
     const rpe = resolverRpe(codigo, existe)
-    const t = S.personal.value.get(rpe)
+    const t = S.trabajadorPorRpe(rpe)
     if (t) return onElegir(t)
     setEstado(null)
     setAlta({ datos: { rpe }, vista, aviso: `El RPE ${rpe} no está en el padrón. Complete sus datos para darlo de alta.` })
@@ -198,14 +329,14 @@ export function LectorGafete({ onElegir, onCerrar }: { onElegir: (t: Trabajador)
       if (import.meta.env.DEV) (window as unknown as { __gafete: unknown }).__gafete = r
       // 1) Código de barras: es la fuente más confiable
       const rpeCodigo = r.codigo ? rpeDeCodigo(r.codigo) : ''
-      if (rpeCodigo && existe(rpeCodigo)) return onElegir(S.personal.value.get(rpeCodigo)!)
+      if (rpeCodigo && existe(rpeCodigo)) return onElegir(S.trabajadorPorRpe(rpeCodigo)!)
       // 2) Texto impreso
       const d = interpretarGafete(r.texto, listaAreas())
       const z = interpretarGafete(r.zona, [])
       d.rpe = rpeCodigo || rpeMasVotado(r.zona) || z.rpe || d.rpe
       let rpe = d.rpe ? resolverRpe(d.rpe, existe) : ''
       if (rpe && !existe(rpe)) rpe = rpeParecido(rpe, S.personal.value.keys()) || rpe
-      const porRpe = rpe ? S.personal.value.get(rpe) : undefined
+      const porRpe = rpe ? S.trabajadorPorRpe(rpe) : undefined
       if (porRpe) return onElegir(porRpe)
       const porNombre = d.nombre ? [...S.personal.value.values()].filter((t) => normalizar(t.nombre) === normalizar(d.nombre)) : []
       if (porNombre.length === 1) return onElegir(porNombre[0])
