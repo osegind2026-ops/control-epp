@@ -197,7 +197,10 @@ export function FormTrabajador(props: {
 
 /** Cambio de RPE (solo administrador): mueve todo al RPE nuevo y, si ya existe, unifica los dos registros. */
 function CambioRpe(props: { rpe: string; onCerrar: () => void; onListo: (t: Trabajador) => void }) {
-  const viejo = S.personal.value.get(props.rpe)!
+  // Se toma una sola vez: al guardar, el RPE anterior deja de existir en el padrón y la ventana
+  // todavía se vuelve a dibujar antes de cerrarse
+  const [viejo] = useState(() => S.personal.value.get(props.rpe)!)
+  const [hecho, setHecho] = useState(false)
   const [nuevo, setNuevo] = useState('')
   const [datosDe, setDatosDe] = useState<'nuevo' | 'anterior'>('nuevo')
   const [confirmo, setConfirmo] = useState(false)
@@ -205,10 +208,13 @@ function CambioRpe(props: { rpe: string; onCerrar: () => void; onListo: (t: Trab
   const [guardando, setGuardando] = useState(false)
   const valido = nuevo.length >= 4 && nuevo !== props.rpe
   useEffect(() => {
+    if (hecho) return
     setConfirmo(false)
     if (!valido) return setResumen(null)
     let vigente = true
-    resumenCambioRpe(props.rpe, nuevo).then((r) => vigente && setResumen(r))
+    resumenCambioRpe(props.rpe, nuevo)
+      .then((r) => vigente && setResumen(r))
+      .catch(() => vigente && setResumen(null))
     return () => void (vigente = false)
   }, [nuevo])
   const destino = valido ? resumen?.destino : undefined
@@ -222,7 +228,10 @@ function CambioRpe(props: { rpe: string; onCerrar: () => void; onListo: (t: Trab
     setGuardando(true)
     const t = await intentar(() => cambiarRpe(props.rpe, nuevo, datosDe))
     setGuardando(false)
-    if (t) props.onListo(t)
+    if (t) {
+      setHecho(true)
+      props.onListo(t)
+    }
   }
 
   return (
