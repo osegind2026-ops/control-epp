@@ -2,12 +2,17 @@ import { useState } from 'preact/hooks'
 import type { Entrega } from '../domain/types'
 import { fechaLocal, horaLocal } from '../lib/util'
 import { anularEntrega } from '../state/servicios'
+import { esAdmin } from '../state/permisos'
+import { CorregirEntrega } from './CorregirEntrega'
 import * as S from '../state/store'
 import { avisar, FotoMaterial, intentar, Modal, SelectorMotivo, Talla } from './comunes'
 import { Icono } from './iconos'
 
-/** Detalle de una entrega (qué se entregó, quién despachó) con opción de anularla. */
-export function DetalleEntrega({ e, onCerrar }: { e: Entrega; onCerrar: () => void }) {
+/** Detalle de una entrega (qué se entregó, quién despachó) con opción de anularla o corregirla. */
+export function DetalleEntrega({ e: inicial, onCerrar }: { e: Entrega; onCerrar: () => void }) {
+  // Siempre la versión guardada más reciente (por si se acaba de corregir)
+  const e = S.entregas.value.find((x) => x.id === inicial.id) ?? inicial
+  const [corregir, setCorregir] = useState(false)
   const [anular, setAnular] = useState(false)
   const [motivo, setMotivo] = useState('')
   const [nota, setNota] = useState('')
@@ -26,6 +31,8 @@ export function DetalleEntrega({ e, onCerrar }: { e: Entrega; onCerrar: () => vo
     }
   }
 
+  if (corregir) return <CorregirEntrega e={e} onCerrar={() => setCorregir(false)} onListo={() => setCorregir(false)} />
+
   return (
     <Modal
       titulo={`Entrega ${e.folio}`}
@@ -43,9 +50,16 @@ export function DetalleEntrega({ e, onCerrar }: { e: Entrega; onCerrar: () => vo
             </button>
           </>
         ) : (
-          <button class="btn danger" onClick={() => setAnular(true)}>
-            Anular entrega
-          </button>
+          <>
+            {esAdmin() && (
+              <button class="btn" id="entrega-corregir" onClick={() => setCorregir(true)}>
+                <Icono n="editar" /> Corregir
+              </button>
+            )}
+            <button class="btn danger" onClick={() => setAnular(true)}>
+              Anular entrega
+            </button>
+          </>
         ))
       }
     >
@@ -53,6 +67,7 @@ export function DetalleEntrega({ e, onCerrar }: { e: Entrega; onCerrar: () => vo
         {e.estado === 'anulada' ? <span class="badge bad">Anulada</span> : <span class="badge ok">Registrada</span>}
         {e.capturada && <span class="badge warn">Captura posterior</span>}
         {e.contaminado && <span class="badge bad">EPP contaminado</span>}
+        {!!e.correcciones?.length && <span class="badge warn">Corregida</span>}
         <span class="muted small">
           {e.fecha} {e.hora} · despachó {e.usuarioNombre} · equipo {e.equipo} · {ubi}
         </span>
@@ -130,6 +145,26 @@ export function DetalleEntrega({ e, onCerrar }: { e: Entrega; onCerrar: () => vo
             {e.recurrencia.nota ? `Comentario: ${e.recurrencia.nota}` : 'Sin comentario.'}
           </span>
         </div>
+      )}
+      {!!e.correcciones?.length && (
+        <details class="small">
+          <summary>
+            Correcciones ({e.correcciones.length}) · última el {fechaLocal(new Date(e.correcciones[e.correcciones.length - 1].ts))} por {e.correcciones[e.correcciones.length - 1].usuarioNombre}
+          </summary>
+          {e.correcciones.map((c, i) => (
+            <div key={i} style={{ marginTop: '6px' }}>
+              <strong>
+                {fechaLocal(new Date(c.ts))} {horaLocal(new Date(c.ts))} · {c.usuarioNombre}
+              </strong>
+              : {c.motivo}
+              <ul style={{ margin: '2px 0 0', paddingLeft: '18px' }}>
+                {c.cambios.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </details>
       )}
       {e.anulacion && (
         <div class="aviso bad">

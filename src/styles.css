@@ -1283,7 +1283,7 @@ details > summary { list-style: revert; }
 .fmt-reg-h-tabla .col-h-talla { width: 13.5mm; }
 .fmt-reg-h-tabla th.col-h-talla { font-size: 5.4pt; line-height: 1.05; }
 .fmt-reg-h-tabla th.col-h-talla small { display: block; font-size: 4.4pt; font-weight: 500; }
-.fmt-reg-h-tabla .fmt-tallas { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9mm; font-size: 6.6pt; line-height: 1; color: #8a8a8a !important; font-weight: 600; white-space: nowrap; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.fmt-reg-h-tabla .fmt-tallas { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1mm; font-size: 7.2pt; line-height: 1; color: #000 !important; font-weight: 800; white-space: nowrap; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .fmt-reg-h-tabla .col-h-tapones { width: 11mm; }
 .fmt-reg-h-tabla .col-h-azul { width: 8.5mm; }
 .fmt-reg-h-tabla .col-h-negra { width: 9.5mm; }

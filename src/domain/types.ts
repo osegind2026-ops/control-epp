@@ -196,6 +196,19 @@ export interface Entrega {
   capturada?: string
   /** Cambio de EPP contaminado, respaldado con el formato en papel de ese folio. */
   contaminado?: EppContaminado
+  /** Correcciones hechas por un administrador después de capturarla. */
+  correcciones?: CorreccionEntrega[]
+}
+
+/** Corrección de una entrega ya capturada: quién, cuándo, por qué y cómo estaba antes. */
+export interface CorreccionEntrega {
+  ts: string
+  usuarioId: string
+  usuarioNombre: string
+  motivo: string
+  /** Resumen de lo que cambió («Guante de Carnaza G: 1 → 2»). */
+  cambios: string[]
+  antes: { fecha: string; hora: string; rpe: string; nombre: string; lineas: LineaEntrega[]; observaciones: string; folioContaminado?: string }
 }
 
 export interface EppContaminado {

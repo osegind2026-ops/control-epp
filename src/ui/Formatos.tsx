@@ -132,13 +132,13 @@ const TALLAS_GUANTE: { clase: string; nombre: string; tallas: string[][] }[] = [
   { clase: 'nitrilo', nombre: 'NITRILO', tallas: [['7', '8'], ['9', '10']] },
 ]
 
-/** Casilla de talla con las opciones impresas en gris para encerrar la que se entregó. */
+/** Casilla de talla con las opciones impresas en negro (bien visibles) para encerrar la que se entregó. */
 function CeldaTalla({ tallas }: { tallas: string[][] }) {
   return (
     <td class="col-h-talla">
       <span class="fmt-tallas">
         {tallas.map((fila, i) => (
-          <span key={i}>{fila.join('\u2002')}</span>
+          <span key={i}>{fila.join('\u2004')}</span>
         ))}
       </span>
     </td>
