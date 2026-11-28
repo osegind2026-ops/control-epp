@@ -20,8 +20,13 @@ export function CorregirEntrega({ e, onCerrar, onListo }: { e: Entrega; onCerrar
   const [folioCont, setFolioCont] = useState(e.contaminado?.folio ?? '')
   const [motivo, setMotivo] = useState('')
   const [nuevoMat, setNuevoMat] = useState('')
+  const [supNombre, setSupNombre] = useState(e.prestamo?.supervisor.nombre ?? '')
+  const [supRpe, setSupRpe] = useState(e.prestamo?.supervisor.rpe ?? '')
+  const [supExt, setSupExt] = useState(e.prestamo?.supervisor.extension ?? '')
+  const [vence, setVence] = useState(e.prestamo?.vence ?? '')
   const [guardando, setGuardando] = useState(false)
-  const conResguardo = e.lineas.some(especial)
+  // Un resguardo (casco, faja) no cambia de trabajador; un préstamo (arnés, línea de vida) sí
+  const conResguardo = e.lineas.some((l) => l.esResguardo)
   const trab = S.trabajadorPorRpe(rpe)
   const sugerencias = useMemo(() => buscarTrabajadores([...S.personal.value.values()], buscar, 6), [buscar, S.personal.value])
   const consumibles = useMemo(() => S.materiales.value.filter((m) => m.activo && m.tipo === 'consumible').sort((a, b) => a.nombre.localeCompare(b.nombre)), [S.materiales.value])
@@ -33,6 +38,7 @@ export function CorregirEntrega({ e, onCerrar, onListo }: { e: Entrega; onCerrar
     lineas,
     observaciones: obs,
     folioContaminado: e.contaminado ? folioCont : undefined,
+    prestamo: e.prestamo ? { supervisor: { nombre: supNombre, rpe: supRpe, extension: supExt }, vence } : undefined,
     motivo,
   }
   const resumen = describirCambios(e, cambios)
@@ -87,7 +93,7 @@ export function CorregirEntrega({ e, onCerrar, onListo }: { e: Entrega; onCerrar
           {trab && <span class="muted small">· {trab.area}</span>}
         </div>
         {conResguardo ? (
-          <span class="muted small">Esta entrega tiene resguardo o préstamo: para cambiar el trabajador anúlela y regístrela de nuevo.</span>
+          <span class="muted small">Esta entrega tiene resguardo (casco, faja…): para cambiar el trabajador anúlela y regístrela de nuevo.</span>
         ) : (
           <div class="stack" style={{ gap: '4px' }}>
             <input class="input" id="corr-buscar" placeholder="Cambiar a otro trabajador: RPE o nombre" value={buscar} onInput={(ev) => setBuscar((ev.target as HTMLInputElement).value)} />
@@ -195,6 +201,32 @@ export function CorregirEntrega({ e, onCerrar, onListo }: { e: Entrega; onCerrar
           <Icono n="mas1" /> Agregar
         </button>
       </div>
+
+      {e.prestamo && (
+        <fieldset class="stack" style={{ gap: '8px', border: '1px solid var(--rule)', borderRadius: '10px', padding: '10px 12px' }}>
+          <legend class="small" style={{ fontWeight: 600 }}>
+            Préstamo (arnés / línea de vida)
+          </legend>
+          <div class="row" style={{ alignItems: 'end', flexWrap: 'wrap' }}>
+            <label class="campo grow">
+              Supervisor
+              <input class="input" id="corr-sup-nombre" value={supNombre} onInput={(ev) => setSupNombre((ev.target as HTMLInputElement).value)} />
+            </label>
+            <label class="campo" style={{ width: '110px' }}>
+              RPE
+              <input class="input mono" id="corr-sup-rpe" maxLength={5} value={supRpe} onInput={(ev) => setSupRpe((ev.target as HTMLInputElement).value.toUpperCase())} />
+            </label>
+            <label class="campo" style={{ width: '110px' }}>
+              Extensión
+              <input class="input" id="corr-sup-ext" value={supExt} onInput={(ev) => setSupExt((ev.target as HTMLInputElement).value)} />
+            </label>
+            <label class="campo">
+              Devolver a más tardar
+              <input class="input" type="date" id="corr-vence" value={vence} min={fecha} onInput={(ev) => setVence((ev.target as HTMLInputElement).value)} />
+            </label>
+          </div>
+        </fieldset>
+      )}
 
       <label class="campo">
         Observaciones

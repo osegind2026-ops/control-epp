@@ -282,9 +282,9 @@ function FormatoArnesIndividual({ folioTexto }: { folioTexto: string }) {
             <td />
           </tr>
           <tr>
-            <th class="der">RPE:</th>
+            <th>RPE:</th>
             <td />
-            <th class="der">ÁREA:</th>
+            <th>ÁREA:</th>
             <td />
             <th>HORA:</th>
             <td />
@@ -292,7 +292,7 @@ function FormatoArnesIndividual({ folioTexto }: { folioTexto: string }) {
           <tr>
             <th>SUPERVISOR:</th>
             <td />
-            <th class="der">RPE:</th>
+            <th>RPE:</th>
             <td />
             <th>EXTENSIÓN:</th>
             <td />

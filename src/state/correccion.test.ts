@@ -66,4 +66,25 @@ describe('corregir una entrega ya capturada', () => {
     expect(c.lineas[1].cantidad).toBe(3)
     expect(S.resguardos.value.filter((r) => r.entregaId === entrega.id && r.estatus === 'ACTIVO')).toHaveLength(1)
   })
+
+  it('corrige el préstamo de arnés: supervisor, devolución y trabajador', async () => {
+    const hoy = new Date()
+    const f = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`
+    const prestamo = { supervisor: { nombre: 'SUPERVISOR FICTICIO', rpe: 'T0999', extension: '1234' }, vence: f }
+    const { entrega } = await registrarEntrega(S.personal.value.get('T0601')!, [{ materialId: 'arnes_cuerpo', varianteId: '', cantidad: 1 }], '', prestamo)
+    const c = await corregirEntrega(entrega.id, {
+      fecha: entrega.fecha,
+      hora: entrega.hora,
+      rpe: 'T0602',
+      lineas: entrega.lineas,
+      observaciones: '',
+      prestamo: { supervisor: { nombre: 'otro supervisor ficticio', rpe: 't0998', extension: '4321' }, vence: f },
+      motivo: 'Se anotó otro supervisor',
+    })
+    expect(c.prestamo?.supervisor).toEqual({ nombre: 'OTRO SUPERVISOR FICTICIO', rpe: 'T0998', extension: '4321' })
+    expect(c.rpe).toBe('T0602')
+    const r = S.resguardos.value.find((x) => x.entregaId === entrega.id)!
+    expect(r).toMatchObject({ rpe: 'T0602', tipo: 'prestamo', supervisor: { rpe: 'T0998' } })
+    expect(c.correcciones?.[0].cambios.some((x) => x.startsWith('Supervisor del préstamo'))).toBe(true)
+  })
 })

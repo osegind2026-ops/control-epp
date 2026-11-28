@@ -1729,11 +1729,11 @@ td.tend-comprar { color: var(--bad); font-weight: 700; }
 .fmt-arn-cab, .fmt-arn-tabla { width: 100% !important; border-collapse: collapse !important; table-layout: fixed; background: #fff !important; }
 .fmt-arn-cab td, .fmt-arn-cab th, .fmt-arn-tabla td, .fmt-arn-tabla th { border: 1px solid #000 !important; color: #000 !important; background: #fff !important; position: static !important; }
 .fmt-arn-cab th { font-weight: 400; text-align: left; padding: 0 1.2mm; font-size: 8pt; white-space: nowrap; }
-.fmt-arn-cab th.der { text-align: right; }
 .fmt-arn-cab td { height: 5.6mm; padding: 0 1.2mm; font-size: 8pt; }
 .fmt-arn-cab .fmt-arn-logo { text-align: center; vertical-align: middle; padding: 1mm; }
 .fmt-arn-cab .fmt-arn-logo img { max-width: 100%; max-height: 15mm; }
-.fmt-arn-cab .fmt-arn-titulo { text-align: center; font-size: 9pt; font-weight: 700; letter-spacing: 0.03em; }
+.fmt-arn-cab .fmt-arn-titulo { text-align: center; vertical-align: middle; height: 7mm; padding: 0.8mm 1.2mm 0.4mm; line-height: 1; font-size: 9.5pt; font-weight: 700; letter-spacing: 0.04em; }
+.fmt-arn-cab .fmt-arn-folio { vertical-align: middle; }
 /* Folio como en el resguardo de cascos: número completo, impreso y en negritas */
 .fmt-arn-cab .fmt-arn-folio { font-size: 8.5pt; text-align: center; white-space: nowrap; }
 .fmt-arn-cab .fmt-arn-folio strong { font-size: 9.5pt; font-weight: 800; letter-spacing: 0.02em; }
@@ -1749,11 +1749,12 @@ td.tend-comprar { color: var(--bad); font-weight: 700; }
 .fmt-arn-tabla tr.fmt-arn-total td.sin-borde { border: none !important; }
 .fmt-arn-tabla tr.fmt-arn-total th { font-size: 8pt; }
 .fmt-arn-lugar { margin: 2mm 0 0 18mm; font-size: 8.5pt; }
-.fmt-arn-firmas { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7mm; text-align: center; font-size: 8pt; }
+.fmt-arn-firmas { margin-top: auto; margin-bottom: 9mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7mm; text-align: center; font-size: 8pt; }
 .fmt-arn-firmas > div { display: flex; flex-direction: column; }
 .fmt-arn-firmas .fmt-linea-firma { display: block; min-height: 12mm; border-bottom: 1px solid #000; margin-bottom: 1mm; }
 /* 3 por hoja: todo más compacto */
 .arn-3-por-hoja .fmt-arn-cab td { height: 4.6mm; font-size: 7.4pt; }
+.arn-3-por-hoja .fmt-arn-cab .fmt-arn-titulo { height: 5.8mm; font-size: 8.6pt; }
 .arn-3-por-hoja .fmt-arn-cab th { font-size: 7.4pt; }
 .arn-3-por-hoja .fmt-arn-cab .fmt-arn-logo img { max-height: 12mm; }
 .arn-3-por-hoja .fmt-arn-aviso { font-size: 7.6pt; }
@@ -1764,5 +1765,5 @@ td.tend-comprar { color: var(--bad); font-weight: 700; }
 .arn-3-por-hoja .fmt-arn-tabla .fmt-arn-lineas span { line-height: 1.45; }
 .arn-3-por-hoja .fmt-arn-tabla .fmt-arn-lineas .fmt-box-chk { width: 2.8mm; height: 2.8mm; }
 .arn-3-por-hoja .fmt-arn-lugar { margin-top: 1mm; font-size: 7.6pt; }
-.arn-3-por-hoja .fmt-arn-firmas { font-size: 7.2pt; }
+.arn-3-por-hoja .fmt-arn-firmas { font-size: 7.2pt; margin-bottom: 4mm; }
 .arn-3-por-hoja .fmt-arn-firmas .fmt-linea-firma { min-height: 8mm; }
