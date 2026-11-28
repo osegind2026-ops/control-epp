@@ -9,7 +9,7 @@ import * as S from './store'
  * por equipo para que dos equipos nunca se pisen: el último impreso es el mayor de todos.
  * Reimprimir un folio anterior nunca hace retroceder el consecutivo.
  */
-export type SerieFolio = 'contaminado-U1' | 'contaminado-U2' | 'resguardo' | 'registro'
+export type SerieFolio = 'contaminado-U1' | 'contaminado-U2' | 'resguardo' | 'resguardo-arnes' | 'registro'
 
 const PREFIJO = 'folioImpreso'
 const idAjuste = (serie: SerieFolio, anio: number, equipo: string) => `${PREFIJO}|${serie}|${anio}|${equipo}`
@@ -19,6 +19,7 @@ const CLAVE_ANTERIOR: Record<SerieFolio, string | null> = {
   'contaminado-U1': 'folio_contaminado_U1',
   'contaminado-U2': 'folio_contaminado_U2',
   resguardo: 'ultimo_folio_resguardo_economico',
+  'resguardo-arnes': null,
   registro: null,
 }
 const ANIO_ANTERIOR = 2026

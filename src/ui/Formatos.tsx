@@ -9,7 +9,7 @@ import { avisar, intentar } from './comunes'
 import { Icono } from './iconos'
 
 type Unidad = 'U1' | 'U2'
-type TipoFormato = 'contaminado' | 'registro_epp' | 'resguardo_economico' | 'pdf_externo'
+type TipoFormato = 'contaminado' | 'registro_epp' | 'resguardo_economico' | 'resguardo_arnes' | 'pdf_externo'
 
 const ANIO_ACTUAL = new Date().getFullYear()
 
@@ -21,6 +21,11 @@ function formatoFolioContaminado(unidad: Unidad, n: number, anio = ANIO_ACTUAL):
 /** Formato oficial de folio de Resguardo Económico. */
 function formatoFolioResguardo(n: number, anio = ANIO_ACTUAL): string {
   return `SI-${anio}-${String(n).padStart(3, '0')}`
+}
+
+/** Folio del Resguardo Económico de arnés / arrestador de caídas (consecutivo propio, reinicia cada año). */
+function formatoFolioArnes(n: number, anio = ANIO_ACTUAL): string {
+  return `SI-AR-${anio}-${String(n).padStart(3, '0')}`
 }
 
 // =========================================================================
@@ -240,6 +245,126 @@ function FormatoRegistroEntregaHorizontal({ paginaNum, anio = ANIO_ACTUAL }: { p
 // =========================================================================
 // 3. FORMATO RESGUARDO ECONÓMICO (2 por hoja tamaño carta)
 // =========================================================================
+/**
+ * Resguardo Económico de arnés completo / arrestador de caídas (préstamo por turno). Redibujo
+ * del formato en papel de la oficina; el folio va en recuadro como en el de cascos.
+ */
+function FormatoArnesIndividual({ folioTexto }: { folioTexto: string }) {
+  const chk = <span class="fmt-box-chk" />
+  return (
+    <div class="fmt-arn-item">
+      <table class="fmt-arn-cab">
+        <colgroup>
+          <col style={{ width: '25%' }} />
+          <col style={{ width: '14%' }} />
+          <col style={{ width: '20%' }} />
+          <col style={{ width: '9%' }} />
+          <col style={{ width: '12%' }} />
+          <col style={{ width: '11%' }} />
+          <col style={{ width: '9%' }} />
+        </colgroup>
+        <tbody>
+          <tr>
+            <td class="fmt-arn-logo" rowSpan={4}>
+              <img src="plantilla/logo_encabezado.png" alt="Gobierno de México | CFE" />
+            </td>
+            <td class="fmt-arn-titulo" colSpan={4}>
+              RESGUARDO ECONÓMICO
+            </td>
+            <td class="fmt-arn-folio" colSpan={2}>
+              <span>No.</span> <strong>{folioTexto}</strong>
+            </td>
+          </tr>
+          <tr>
+            <th>NOMBRE:</th>
+            <td colSpan={3} />
+            <th>FECHA:</th>
+            <td />
+          </tr>
+          <tr>
+            <th class="der">RPE:</th>
+            <td />
+            <th class="der">ÁREA:</th>
+            <td />
+            <th>HORA:</th>
+            <td />
+          </tr>
+          <tr>
+            <th>SUPERVISOR:</th>
+            <td />
+            <th class="der">RPE:</th>
+            <td />
+            <th>EXTENSIÓN:</th>
+            <td />
+          </tr>
+        </tbody>
+      </table>
+      <p class="fmt-arn-aviso">Se tendrá que regresar el equipo seleccionado antes de que termine el turno de su jornada de trabajo.</p>
+
+      <table class="fmt-arn-tabla">
+        <colgroup>
+          <col style={{ width: '13%' }} />
+          <col style={{ width: '15%' }} />
+          <col style={{ width: '6%' }} />
+          <col style={{ width: '18%' }} />
+          <col style={{ width: '21%' }} />
+          <col style={{ width: '13%' }} />
+          <col style={{ width: '14%' }} />
+        </colgroup>
+        <thead>
+          <tr>
+            <th>CANTIDAD</th>
+            <th>UNIDAD DE MEDIDA</th>
+            <th colSpan={2}>DESCRIPCIÓN</th>
+            <th>TIPO DE LÍNEA DE VIDA</th>
+            <th>COSTO UNITARIO</th>
+            <th>COSTO TOTAL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td />
+            <td>PZA</td>
+            <td class="fmt-arn-chk">{chk}</td>
+            <td class="izq">ARNÉS COMPLETO</td>
+            <td class="izq fmt-arn-lineas" rowSpan={2}>
+              <span>{chk} SENCILLA</span>
+              <span>{chk} DOBLE</span>
+              <span>{chk} CON RETROCESO</span>
+            </td>
+            <td />
+            <td />
+          </tr>
+          <tr>
+            <td />
+            <td>PZA</td>
+            <td class="fmt-arn-chk">{chk}</td>
+            <td class="izq">ARRESTADOR DE CAÍDAS</td>
+            <td />
+            <td />
+          </tr>
+          <tr class="fmt-arn-total">
+            <td colSpan={5} class="sin-borde" />
+            <th>TOTAL:</th>
+            <td />
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="fmt-arn-lugar">LAGUNA VERDE, VERACRUZ.</p>
+
+      <div class="fmt-arn-firmas">
+        {['RECIBIÓ', 'AUTORIZÓ', 'ENTREGÓ', 'REVISÓ'].map((f) => (
+          <div key={f}>
+            <span class="fmt-linea-firma" />
+            <span>{f}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function FormatoResguardoIndividual({ folioTexto }: { folioTexto: string }) {
   return (
     <div class="fmt-resg-item">
@@ -581,6 +706,12 @@ export function PantallaFormatos() {
   const [cantResg, setCantResg] = useState(6)
   const [porHojaResg, setPorHojaResg] = useState<2 | 3>(2)
 
+  // Estado para Resguardo Económico de arnés / arrestador
+  const consArn = useConsecutivo('resguardo-arnes')
+  const folioInicioArn = consArn.inicio
+  const [cantArn, setCantArn] = useState(6)
+  const [porHojaArn, setPorHojaArn] = useState<2 | 3>(2)
+
   // Estado para PDF Externo cargado
   const [pdfArchivo, setPdfArchivo] = useState<File | null>(null)
   const [pdfUrl, setPdfUrl] = useState<string | null>(null)
@@ -666,8 +797,9 @@ export function PantallaFormatos() {
     setImprimiendo(true)
   }
   const impreso = useRef(false)
-  const consActivo = tipo === 'contaminado' ? consContaminado : tipo === 'registro_epp' ? consRegistro : tipo === 'resguardo_economico' ? consResg : null
-  const cantActiva = tipo === 'contaminado' ? cantContaminado : tipo === 'registro_epp' ? cantHojasReg : cantResg
+  const consActivo =
+    tipo === 'contaminado' ? consContaminado : tipo === 'registro_epp' ? consRegistro : tipo === 'resguardo_economico' ? consResg : tipo === 'resguardo_arnes' ? consArn : null
+  const cantActiva = tipo === 'contaminado' ? cantContaminado : tipo === 'registro_epp' ? cantHojasReg : tipo === 'resguardo_arnes' ? cantArn : cantResg
   const guardarConsecutivo = async (): Promise<boolean> => {
     if (!consActivo) return true
     const c = consActivo
@@ -707,6 +839,19 @@ export function PantallaFormatos() {
         ))}
       </section>
     ))
+
+  const hojasArnes = () => {
+    const items = Array.from({ length: cantArn }, (_, i) => folioInicioArn + i)
+    const paginas: number[][] = []
+    for (let i = 0; i < items.length; i += porHojaArn) paginas.push(items.slice(i, i + porHojaArn))
+    return paginas.map((grupo, numPag) => (
+      <section key={numPag} class={`hoja-formato-impresion hoja-resguardo hoja-arnes ${porHojaArn === 3 ? 'arn-3-por-hoja' : 'arn-2-por-hoja'}`}>
+        {grupo.map((n) => (
+          <FormatoArnesIndividual key={n} folioTexto={formatoFolioArnes(n)} />
+        ))}
+      </section>
+    ))
+  }
 
   // Agrupación en páginas para EPP Contaminado (exactamente 4 por hoja carta)
   const gruposContaminado = () => {
@@ -761,6 +906,10 @@ export function PantallaFormatos() {
         >
           <Icono n="casco" />
           <span>Resguardo Económico (Casco / Faja)</span>
+        </button>
+        <button class={`fmt-tab ${tipo === 'resguardo_arnes' ? 'activo' : ''}`} onClick={() => setTipo('resguardo_arnes')}>
+          <Icono n="arnes" />
+          <span>Resguardo Económico (Arnés / Arrestador)</span>
         </button>
         <button
           class={`fmt-tab ${tipo === 'pdf_externo' ? 'activo' : ''}`}
@@ -973,6 +1122,67 @@ export function PantallaFormatos() {
         </div>
       )}
 
+      {/* ---------------- RESGUARDO ECONÓMICO: ARNÉS / ARRESTADOR ---------------- */}
+      {tipo === 'resguardo_arnes' && (
+        <div class="card stack" style={{ padding: '20px', gap: '16px' }}>
+          <div>
+            <h3>Resguardo Económico (Arnés / Arrestador)</h3>
+            <p class="muted small">
+              Vale de préstamo por turno de arnés completo y arrestador de caídas (tipo de línea de vida, costos y firmas de Recibió, Autorizó, Entregó y Revisó). Folio propio{' '}
+              <strong>No. SI-AR-{ANIO_ACTUAL}</strong> que reinicia cada año. Puede elegir <strong>2 o 3 formatos por hoja carta</strong>.
+            </p>
+          </div>
+
+          <div class="filtros" style={{ alignItems: 'flex-end', flexWrap: 'wrap' }}>
+            <label class="campo">
+              Formatos por hoja
+              <select class="input fmt-select" id="arn-por-hoja" value={porHojaArn} onChange={(e) => setPorHojaArn(Number((e.target as HTMLSelectElement).value) as 2 | 3)}>
+                <option value={2}>2 formatos por hoja (amplio)</option>
+                <option value={3}>3 formatos por hoja (optimizar espacio)</option>
+              </select>
+            </label>
+            <label class="campo">
+              Folio inicial
+              <input
+                class="input"
+                id="arn-folio-inicio"
+                type="number"
+                min={1}
+                value={folioInicioArn}
+                onInput={(e) => consArn.cambiar(Math.max(1, Math.floor(Number((e.target as HTMLInputElement).value)) || 1))}
+              />
+            </label>
+            <label class="campo">
+              Cantidad de formatos
+              <select class="input fmt-select" id="arn-cantidad" value={cantArn} onChange={(e) => setCantArn(Number((e.target as HTMLSelectElement).value))}>
+                {[2, 3, 4, 6, 8, 9, 10, 12, 15, 20, 30].map((n) => (
+                  <option key={n} value={n}>
+                    {n} formatos ({Math.ceil(n / porHojaArn)} hoja{Math.ceil(n / porHojaArn) > 1 ? 's' : ''})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div class="aviso info small">
+            <Icono n="info" />
+            <span>
+              Se generarán folios del <strong>{formatoFolioArnes(folioInicioArn)}</strong> al <strong>{formatoFolioArnes(folioInicioArn + cantArn - 1)}</strong> impresos a{' '}
+              <strong>{porHojaArn} por hoja</strong> ({Math.ceil(cantArn / porHojaArn)} hoja{Math.ceil(cantArn / porHojaArn) > 1 ? 's' : ''} en total). Al presionar «Imprimir» se guarda el
+              consecutivo.
+            </span>
+          </div>
+          <AvisoConsecutivo c={consArn} fin={folioInicioArn + cantArn - 1} formato={(n) => formatoFolioArnes(n)} />
+          <VistaPrevia paginas={hojasArnes()} />
+
+          <div class="row">
+            <button class="btn primary" onClick={ejecutarImpresion}>
+              <Icono n="arnes" /> Generar e Imprimir ({cantArn} vales en {Math.ceil(cantArn / porHojaArn)} hoja{Math.ceil(cantArn / porHojaArn) > 1 ? 's' : ''})
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ---------------- PESTAÑA 4: CARGAR PDF CON FOLIOS ---------------- */}
       {tipo === 'pdf_externo' && (
         <div class="card stack" style={{ padding: '20px', gap: '16px' }}>
@@ -1102,6 +1312,7 @@ export function PantallaFormatos() {
           {tipo === 'contaminado' && hojasContaminado()}
           {tipo === 'registro_epp' && hojasRegistro()}
           {tipo === 'resguardo_economico' && hojasResguardo()}
+          {tipo === 'resguardo_arnes' && hojasArnes()}
         </VistaImpresionPortal>
       )}
     </div>

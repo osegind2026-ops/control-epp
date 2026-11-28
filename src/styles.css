@@ -1716,3 +1716,53 @@ td.tend-comprar { color: var(--bad); font-weight: 700; }
 .tend-zoom-lienzo.real { place-items: start; }
 .tend-zoom-lienzo.real img { max-width: none; max-height: none; cursor: zoom-out; }
 @media print { .tend-zoom { display: none !important; } }
+
+/* ---------- 3b. RESGUARDO ECONÓMICO ARNÉS / ARRESTADOR (2 o 3 por hoja) ---------- */
+.hoja-arnes.arn-2-por-hoja { padding: 8mm 9mm !important; justify-content: space-around !important; }
+.hoja-arnes.arn-3-por-hoja { padding: 5mm 9mm !important; justify-content: space-between !important; }
+.fmt-arn-item { position: relative; display: flex; flex-direction: column; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; color: #000; }
+.arn-2-por-hoja .fmt-arn-item { height: 122mm; gap: 2.2mm; }
+.arn-3-por-hoja .fmt-arn-item { height: 84mm; gap: 1.2mm; }
+.fmt-arn-item:not(:last-child)::after { content: ''; position: absolute; left: -4mm; right: -4mm; border-top: 1px dashed #888; pointer-events: none; }
+.arn-2-por-hoja .fmt-arn-item:not(:last-child)::after { bottom: -6mm; }
+.arn-3-por-hoja .fmt-arn-item:not(:last-child)::after { bottom: -3.2mm; }
+.fmt-arn-cab, .fmt-arn-tabla { width: 100% !important; border-collapse: collapse !important; table-layout: fixed; background: #fff !important; }
+.fmt-arn-cab td, .fmt-arn-cab th, .fmt-arn-tabla td, .fmt-arn-tabla th { border: 1px solid #000 !important; color: #000 !important; background: #fff !important; position: static !important; }
+.fmt-arn-cab th { font-weight: 400; text-align: left; padding: 0 1.2mm; font-size: 8pt; white-space: nowrap; }
+.fmt-arn-cab th.der { text-align: right; }
+.fmt-arn-cab td { height: 5.6mm; padding: 0 1.2mm; font-size: 8pt; }
+.fmt-arn-cab .fmt-arn-logo { text-align: center; vertical-align: middle; padding: 1mm; }
+.fmt-arn-cab .fmt-arn-logo img { max-width: 100%; max-height: 15mm; }
+.fmt-arn-cab .fmt-arn-titulo { text-align: center; font-size: 9pt; font-weight: 700; letter-spacing: 0.03em; }
+/* Folio como en el resguardo de cascos: número completo, impreso y en negritas */
+.fmt-arn-cab .fmt-arn-folio { font-size: 8.5pt; text-align: center; white-space: nowrap; }
+.fmt-arn-cab .fmt-arn-folio strong { font-size: 9.5pt; font-weight: 800; letter-spacing: 0.02em; }
+.fmt-arn-aviso { margin: 0; font-size: 8.6pt; }
+.fmt-arn-tabla { margin-top: 2mm; }
+.fmt-arn-tabla th { font-size: 7.6pt; font-weight: 400; padding: 1mm; text-align: center; vertical-align: middle; line-height: 1.15; }
+.fmt-arn-tabla td { font-size: 8pt; text-align: center; vertical-align: middle; padding: 0.6mm 1mm; height: 8mm; }
+.fmt-arn-tabla td.izq { text-align: left; }
+.fmt-arn-tabla td.fmt-arn-chk { padding: 0; }
+.fmt-arn-tabla td.fmt-arn-chk .fmt-box-chk { margin: 0; width: 4mm; height: 4mm; }
+.fmt-arn-tabla .fmt-arn-lineas span { display: flex; align-items: center; gap: 1.2mm; line-height: 1.5; }
+.fmt-arn-tabla .fmt-arn-lineas .fmt-box-chk { width: 3.2mm; height: 3.2mm; margin: 0; }
+.fmt-arn-tabla tr.fmt-arn-total td.sin-borde { border: none !important; }
+.fmt-arn-tabla tr.fmt-arn-total th { font-size: 8pt; }
+.fmt-arn-lugar { margin: 2mm 0 0 18mm; font-size: 8.5pt; }
+.fmt-arn-firmas { margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7mm; text-align: center; font-size: 8pt; }
+.fmt-arn-firmas > div { display: flex; flex-direction: column; }
+.fmt-arn-firmas .fmt-linea-firma { display: block; min-height: 12mm; border-bottom: 1px solid #000; margin-bottom: 1mm; }
+/* 3 por hoja: todo más compacto */
+.arn-3-por-hoja .fmt-arn-cab td { height: 4.6mm; font-size: 7.4pt; }
+.arn-3-por-hoja .fmt-arn-cab th { font-size: 7.4pt; }
+.arn-3-por-hoja .fmt-arn-cab .fmt-arn-logo img { max-height: 12mm; }
+.arn-3-por-hoja .fmt-arn-aviso { font-size: 7.6pt; }
+.arn-3-por-hoja .fmt-arn-tabla { margin-top: 1mm; }
+.arn-3-por-hoja .fmt-arn-tabla th { font-size: 6.8pt; padding: 0.5mm; }
+.arn-3-por-hoja .fmt-arn-tabla td { height: 6.8mm; font-size: 7.2pt; }
+.arn-3-por-hoja .fmt-arn-tabla .fmt-arn-lineas { padding: 0.4mm 1mm; }
+.arn-3-por-hoja .fmt-arn-tabla .fmt-arn-lineas span { line-height: 1.45; }
+.arn-3-por-hoja .fmt-arn-tabla .fmt-arn-lineas .fmt-box-chk { width: 2.8mm; height: 2.8mm; }
+.arn-3-por-hoja .fmt-arn-lugar { margin-top: 1mm; font-size: 7.6pt; }
+.arn-3-por-hoja .fmt-arn-firmas { font-size: 7.2pt; }
+.arn-3-por-hoja .fmt-arn-firmas .fmt-linea-firma { min-height: 8mm; }
