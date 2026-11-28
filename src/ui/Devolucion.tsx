@@ -8,6 +8,9 @@ import { avisar, FotoMaterial, intentar, Modal, Talla } from './comunes'
 import { CapturaFotos, FotosGuardadas } from './Evidencia'
 import { Icono } from './iconos'
 import { BuscadorTrabajador, diasDesde, TarjetaTrabajador } from './Trabajador'
+import { esAdmin } from '../state/permisos'
+import { esDevolucion } from '../state/correccionAlmacen'
+import { CorregirDevolucion } from './CorregirAlmacen'
 
 const seleccionado = signal<Trabajador | null>(null)
 
@@ -242,6 +245,7 @@ export function PantallaDevolucion() {
   const [devolver, setDevolver] = useState<Resguardo | null>(null)
   const [marcados, setMarcados] = useState<string[]>([])
   const [varios, setVarios] = useState(false)
+  const [corregir, setCorregir] = useState<Resguardo | null>(null)
   const activos = t ? S.resguardosActivos.value.filter((r) => r.rpe === t.rpe) : []
   const historial = t ? S.resguardos.value.filter((r) => r.rpe === t.rpe && r.estatus === 'CERRADO') : []
   const prestamos = S.resguardosActivos.value.filter(esPrestamo).sort((a, b) => (a.vence ?? '').localeCompare(b.vence ?? ''))
@@ -298,6 +302,7 @@ export function PantallaDevolucion() {
         </div>
       )}
 
+      {corregir && <CorregirDevolucion r={S.resguardos.value.find((x) => x.id === corregir.id) ?? corregir} onCerrar={() => setCorregir(null)} />}
       {historial.length > 0 && (
         <details class="card">
           <summary style={{ cursor: 'pointer', fontWeight: 600 }}>Devoluciones anteriores ({historial.length})</summary>
@@ -311,6 +316,7 @@ export function PantallaDevolucion() {
                   <th>Cerrado</th>
                   <th>Motivo</th>
                   <th>Fotos</th>
+                  {esAdmin() && <th />}
                 </tr>
               </thead>
               <tbody>
@@ -324,6 +330,16 @@ export function PantallaDevolucion() {
                     <td>
                       <FotosGuardadas ids={r.cierre?.fotos} />
                     </td>
+                    {esAdmin() && (
+                      <td>
+                        {esDevolucion(r) && (
+                          <button class="btn sm" onClick={() => setCorregir(r)} title="Corregir esta devolución">
+                            <Icono n="editar" /> Corregir
+                          </button>
+                        )}
+                        {!!r.ediciones?.length && <span class="badge warn" style={{ marginLeft: '6px' }}>Corregida</span>}
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

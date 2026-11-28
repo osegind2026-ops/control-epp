@@ -47,7 +47,7 @@ function exigirInventario(): void {
   if (r !== 'admin' && r !== 'almacen') throw new ErrorNegocio('Solo un encargado de almacén o un administrador puede modificar las existencias.')
 }
 
-function nuevoMovimiento(
+export function nuevoMovimiento(
   tipo: TipoMovimiento,
   datos: Pick<Movimiento, 'materialId' | 'varianteId' | 'ubicacionId' | 'cantidad'> & Partial<Movimiento>,
 ): Movimiento {
@@ -665,6 +665,8 @@ export async function devolverResguardos(renglones: RenglonDevolucion[]): Promis
         usuarioId: sesion.usuarioId,
         usuarioNombre: sesion.usuarioNombre,
         ref: 'DEVOLUCIÓN',
+        motivoId: motivo.id,
+        nota: nota || undefined,
       },
     }
     return { r, cerrado, motivo, fotos: x.fotos ?? [] }
@@ -683,6 +685,7 @@ export async function devolverResguardos(renglones: RenglonDevolucion[]): Promis
             ref: r.folioSI,
             motivo: motivo.texto,
             nota: `${r.rpe} · ${r.nombre}`,
+            grupo: `dev:${r.id}`,
           }),
         )
       }

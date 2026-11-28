@@ -5,7 +5,9 @@ import { descargarArchivo, fechaDeTs, horaLocal, normalizar, plural } from '../l
 import { csvKardex, nombreArchivo } from '../state/respaldo'
 import { ajustarExistencia, ErrorNegocio, registrarEntrada, traspasar } from '../state/servicios'
 import * as S from '../state/store'
-import { puedeInventario } from '../state/permisos'
+import { esAdmin, puedeInventario } from '../state/permisos'
+import type { Movimiento } from '../domain/types'
+import { CorregirEntrada } from './CorregirAlmacen'
 import { avisar, confirmar, FotoMaterial, intentar, Modal, SelectorMotivo, Talla, Vacio } from './comunes'
 import { Icono } from './iconos'
 
@@ -584,6 +586,8 @@ function Kardex() {
   const [ubicacion, setUbicacion] = useState('')
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
+  const [corregir, setCorregir] = useState<Movimiento | null>(null)
+  const admin = esAdmin()
   const ubis = new Map(S.ubicaciones.value.map((u) => [u.id, u.nombre]))
 
   const lista = useMemo(() => {
@@ -654,6 +658,7 @@ function Kardex() {
                 <th class="num">Saldo</th>
                 <th>Referencia · motivo</th>
                 <th>Registró</th>
+                {admin && <th />}
               </tr>
             </thead>
             <tbody>
@@ -664,7 +669,11 @@ function Kardex() {
                   </td>
                   <td>{S.nombreMaterial(m.materialId, m.varianteId)}</td>
                   <td>{ubis.get(m.ubicacionId)}</td>
-                  <td>{TIPOS[m.tipo]}</td>
+                  <td>
+                    {TIPOS[m.tipo]}
+                    {m.anulada && <span class="badge bad" style={{ marginLeft: '6px' }}>Anulada</span>}
+                    {!m.anulada && !!m.ediciones?.length && <span class="badge warn" style={{ marginLeft: '6px' }}>Corregida</span>}
+                  </td>
                   <td class={`num ${m.cantidad >= 0 ? 'pos' : 'neg'}`}>{m.cantidad > 0 ? `+${m.cantidad}` : m.cantidad}</td>
                   <td class="num">{m.saldo}</td>
                   <td>
@@ -674,6 +683,15 @@ function Kardex() {
                     {m.usuarioNombre}
                     <span class="muted"> · {m.equipo}</span>
                   </td>
+                  {admin && (
+                    <td>
+                      {m.tipo === 'ENTRADA' && !m.anulada && (
+                        <button class="btn sm" onClick={() => setCorregir(m)} title="Corregir esta entrada">
+                          <Icono n="editar" /> Corregir
+                        </button>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -681,6 +699,7 @@ function Kardex() {
         </div>
       )}
       {lista.length > 400 && <p class="muted small">Se muestran los 400 más recientes. Descargue el CSV para ver todos.</p>}
+      {corregir && <CorregirEntrada m={S.movimientos.value.find((x) => x.id === corregir.id) ?? corregir} onCerrar={() => setCorregir(null)} />}
     </div>
   )
 }

@@ -247,6 +247,11 @@ export interface Movimiento {
   usuarioNombre: string
   equipo: string
   grupo?: string // agrupa movimientos de una misma operación (entrega, traspaso)
+  /** Correcciones hechas por un administrador (entradas al almacén). */
+  ediciones?: EdicionRegistro[]
+  /** Entrada anulada por un administrador (su ANULACION la compensa en el kardex). */
+  anulada?: { ts: string; usuarioNombre: string; motivo: string }
+  actualizado?: string
 }
 
 export interface CierreResguardo {
@@ -259,6 +264,9 @@ export interface CierreResguardo {
   ref: string
   /** Fotos del equipo devuelto (ids de la tabla fotos), sobre todo si regresó con daño. */
   fotos?: string[]
+  /** Desde la 2.35: motivo (estado) elegido y nota por separado, para poder corregirlos. */
+  motivoId?: string
+  nota?: string
 }
 
 export interface Resguardo {
@@ -281,6 +289,8 @@ export interface Resguardo {
   supervisor?: Supervisor
   /** Sube con cada cambio de estatus; decide qué versión gana al sincronizar. */
   ver?: number
+  /** Correcciones de la devolución hechas por un administrador. */
+  ediciones?: EdicionRegistro[]
 }
 
 export interface Dispositivo {
