@@ -1782,3 +1782,10 @@ td.tend-comprar { color: var(--bad); font-weight: 700; }
 .tend-tallas .tabla-tallas input.input { width: 100%; max-width: 160px; }
 .tend-res-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .tend-res-cab h2 { min-width: 0; overflow-wrap: anywhere; }
+
+/* Un texto largo (área, material) nunca agranda su campo ni tapa al de junto: el contenido de
+   cada .campo (rejilla) se ajusta al ancho de su columna y el texto se corta con «…». */
+.campo > * { min-width: 0; max-width: 100%; }
+.campo > select, .campo > .input, .filtros select.input { width: 100%; text-overflow: ellipsis; }
+.selector-areas { min-width: 0; max-width: 100%; }
+.selector-areas > summary { max-width: 100%; overflow: hidden; }
