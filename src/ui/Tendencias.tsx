@@ -180,13 +180,13 @@ function EditorMateriales({ c, cambiar }: { c: ConfigTendencia; cambiar: (p: Par
         const porTalla = analizaSeparadas(cm)
         return (
           <div key={cm.materialId} class="tend-mat">
-            <div class="spread">
-              <strong>{m?.nombre ?? 'Material eliminado'}</strong>
+            <div class="tend-mat-cab">
+              <strong title={m?.nombre}>{m?.nombre ?? 'Material eliminado'}</strong>
               <button class="btn ghost sm" aria-label={`Quitar ${m?.nombre ?? ''}`} onClick={() => cambiar({ materiales: c.materiales.filter((x) => x.materialId !== cm.materialId) })}>
                 <Icono n="cerrar" /> Quitar
               </button>
             </div>
-            <div class="filtros" style={{ alignItems: 'flex-end' }}>
+            <div class="tend-mat-campos">
               <label class="campo">
                 Se cuenta en
                 <input class="input" value={cm.unidad} onInput={(e) => cambiarMat(cm.materialId, { unidad: (e.target as HTMLInputElement).value || 'piezas' })} placeholder="pares, piezas…" />
@@ -194,12 +194,14 @@ function EditorMateriales({ c, cambiar }: { c: ConfigTendencia; cambiar: (p: Par
               {!porTalla && (
                 <>
                   <label class="campo">
-                    Almacén {cm.existenciaManual == null ? `(según la app: ${miles(app)})` : '(capturado a mano)'}
+                    Almacén
                     <NumeroManual etiqueta="Almacén" app={app} valor={cm.existenciaManual} onCambio={(v) => cambiarMat(cm.materialId, { existenciaManual: v })} />
+                    <small class="muted tend-ayuda">{cm.existenciaManual == null ? `Según la app: ${miles(app)}` : `Capturado a mano (app: ${miles(app)})`}</small>
                   </label>
                   <label class="campo">
                     Pedido por llegar
                     <input class="input" type="number" min={0} value={cm.pedido} onInput={(e) => cambiarMat(cm.materialId, { pedido: Math.max(0, Number((e.target as HTMLInputElement).value) || 0) })} />
+                    <small class="muted tend-ayuda">&nbsp;</small>
                   </label>
                 </>
               )}
@@ -224,7 +226,7 @@ function Configuracion({ c, cambiar }: { c: ConfigTendencia; cambiar: (p: Partia
     ['12 meses', 12, 'mes'],
   ]
   return (
-    <div class="card stack" style={{ padding: '16px', gap: '14px' }}>
+    <div class="card stack tend-config" style={{ padding: '16px', gap: '14px' }}>
       <div class="filtros" style={{ alignItems: 'flex-end' }}>
         <label class="campo grow">
           Nombre del análisis (solo para encontrarlo aquí)
@@ -1088,7 +1090,7 @@ export function PantallaTendencias() {
           const periodo = rangoTexto((g.juntas ?? g.tallas[0]).historico.map((f) => f.periodo), c.unidad).replace(/^de (la )?/, '')
           return (
             <div key={g.materialId} class="card stack" style={{ padding: '16px', gap: '14px' }}>
-              <div class="spread">
+              <div class="tend-res-cab">
                 <h2 style={{ margin: 0 }}>
                   {nombre}
                   {g.juntas?.talla ? ` – ${g.juntas.talla.etiqueta}` : ''}

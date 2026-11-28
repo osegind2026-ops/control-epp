@@ -1767,3 +1767,18 @@ td.tend-comprar { color: var(--bad); font-weight: 700; }
 .arn-3-por-hoja .fmt-arn-lugar { margin-top: 1mm; font-size: 7.6pt; }
 .arn-3-por-hoja .fmt-arn-firmas { font-size: 7.2pt; margin-bottom: 4mm; }
 .arn-3-por-hoja .fmt-arn-firmas .fmt-linea-firma { min-height: 8mm; }
+
+/* Tendencias: cada campo con su propio espacio; un nombre largo no empuja ni tapa nada */
+.tend-config select.input, .tend-config input.input { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; text-overflow: ellipsis; }
+.tend-config .campo { min-width: 0; }
+.tend-mat { min-width: 0; }
+.tend-mat-cab { display: flex; align-items: flex-start; gap: 10px; }
+.tend-mat-cab strong { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; padding-top: 6px; }
+.tend-mat-cab .btn { flex: none; }
+.tend-mat-campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; align-items: start; }
+.tend-mat-campos > .campo { min-width: 0; }
+.tend-ayuda { display: block; min-height: 1.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+.tend-tallas .chips { flex-wrap: wrap; }
+.tend-tallas .tabla-tallas input.input { width: 100%; max-width: 160px; }
+.tend-res-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.tend-res-cab h2 { min-width: 0; overflow-wrap: anywhere; }
